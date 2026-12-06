@@ -72,3 +72,25 @@ Train from the CLI instead: `cd backend && python train.py --epochs 20 --backbon
 
 ## Ideas to extend
 Grad-CAM heat-maps on hover, a real detector (Faster R-CNN / YOLO) trained from the stored boxes, experiment tracking (MLflow), Docker, and a confusion matrix on the validation set.
+
+## Deploy
+
+**Docker (anywhere):**
+```bash
+docker build -t visionforge . && docker run -p 7860:7860 visionforge
+```
+
+**Hugging Face Spaces (free, 16 GB RAM):** create a new Space with the **Docker** SDK and add one `Dockerfile`:
+```dockerfile
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 https://github.com/Sinchana-space/visionforge /src
+WORKDIR /src
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir -r requirements.txt
+RUN useradd -m -u 1000 user && mkdir -p data models && chown -R user /src
+USER user
+ENV TORCH_HOME=/src/.cache/torch
+WORKDIR /src/backend
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]
+```
+Note: Space storage is ephemeral, so uploaded samples and models reset when the Space restarts.
