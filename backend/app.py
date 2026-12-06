@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
-from config import ALLOWED_EXT, DATA_DIR, FRONTEND_DIR, MAX_UPLOAD_MB, META_PATH
+from config import ALLOWED_EXT, DATA_DIR, FRONTEND_DIR, LOW_MEM, MAX_UPLOAD_MB, META_PATH
 from inference import Predictor
 
 app = FastAPI(title="VisionForge", version="1.0.0",
@@ -82,7 +82,7 @@ def dataset_summary() -> dict:
 # -------------------------------- routes ----------------------------------- #
 @app.get("/health")
 def health():
-    return {"ok": True, "model_ready": predictor.ready, "training": TRAIN_STATE["status"]}
+    return {"ok": True, "model_ready": predictor.ready, "training": TRAIN_STATE["status"], "low_mem": LOW_MEM}
 
 
 @app.get("/dataset")
@@ -142,6 +142,10 @@ def _train_job(req: TrainRequest, job_id: str):
         from train import TrainConfig, run_training  # lazy: keeps API start-up fast
 
         cfg = TrainConfig(**req.model_dump())
+        if LOW_MEM:  # keep peak RAM well under 512 MB
+            import torch
+            torch.set_num_threads(1)
+            cfg.batch_size = min(cfg.batch_size, 8)
         meta = run_training(
             cfg,
             on_epoch=lambda row: TRAIN_STATE["history"].append(row),

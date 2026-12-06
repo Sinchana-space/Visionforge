@@ -11,7 +11,8 @@ WEIGHTS_PATH = MODEL_DIR / "model.pt"
 ONNX_PATH = MODEL_DIR / "model.onnx"
 META_PATH = MODEL_DIR / "meta.json"
 
-IMG_SIZE = int(os.getenv("VF_IMG_SIZE", 224))
+LOW_MEM = os.getenv("VF_LOW_MEM", "0") == "1"  # small hosts (e.g. Render free, 512 MB)
+IMG_SIZE = int(os.getenv("VF_IMG_SIZE", 160 if LOW_MEM else 224))
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}

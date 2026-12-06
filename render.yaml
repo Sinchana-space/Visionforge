@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: visionforge
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: VF_LOW_MEM
+        value: "1"

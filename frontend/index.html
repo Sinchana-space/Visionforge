@@ -400,6 +400,7 @@ dropzone($('drop2'), $('f2'), async fs => {
 /* ---------- boot ---------- */
 async function refreshHealth() {
   try { const h = await api('/health');
+    if (h.low_mem && !refreshHealth.done) { $('bb').value = 'scratch'; refreshHealth.done = 1; }
     $('health').textContent = h.model_ready ? 'Model ready' : 'No model yet'; $('dot').className = 'dot' + (h.model_ready ? ' on' : ''); }
   catch { $('health').textContent = 'Backend offline'; $('dot').className = 'dot off'; }
 }
